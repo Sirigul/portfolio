@@ -298,6 +298,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const be=d=>new Date(d).getFullYear()+543;
 const mon=d=>new Date(d).getMonth()+1;
 const thDate=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'ยังไม่ระบุวันที่';
+const thRange=i=>{const a=i.date,b=i.date2;if(!a||!b||b<=a)return thDate(a);if(a.slice(0,7)===b.slice(0,7))return new Date(a).toLocaleDateString('th-TH',{day:'numeric'})+'–'+thDate(b);return thDate(a)+' – '+thDate(b)};
 const acYear=d=>!d?'':mon(d)>=5?be(d):be(d)-1;            // ปีการศึกษา เริ่ม พ.ค. (ว่าง = ยังไม่ระบุวันที่)
 function round(d){if(!d)return '';const m=mon(d),y=be(d);if(m>=10)return (y+1)+'-1';if(m<=3)return y+'-1';return y+'-2'}
 function roundLabel(k){const[fy,r]=k.split('-');const a=String(fy-1).slice(2),b=String(fy).slice(2);
@@ -325,7 +326,7 @@ addEventListener('keydown',e=>{if(document.getElementById('viewer').style.displa
  v.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40){e.stopPropagation();vSwiped=true;setTimeout(()=>vSwiped=false,400);vStep(e.clientX<x0?1:-1)}x0=null},true)})();
 function row(i){return `<div class="card item">${i.imgs[0]?`<img src="${i.imgs[0]}" onclick="zoom(this.src)" alt="">`:''}
  <div style="flex:1"><div class="t">${esc(i.title)}</div>
- <div class="meta">${thDate(i.date)} · ${esc(i.org||'')}${i.place?' · '+esc(i.place):''}${i.hours?' · '+i.hours+' ชม.':''}</div>
+ <div class="meta">${thRange(i)} · ${esc(i.org||'')}${i.place?' · '+esc(i.place):''}${i.hours?' · '+i.hours+' ชม.':''}</div>
  ${clip(linkify(i.detail),i.detail,'meta')}
  <span class="tag gold">${esc(i.type)}</span>${i.ind.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}${i.pub?'':'<span class="tag lock">ส่วนตัว</span>'}
  ${fileLinks(i)}
@@ -407,7 +408,7 @@ P.train=()=>{let v=visible().filter(i=>i.type==='อบรม');const all=v;
  return `<h2>ประวัติการอบรม</h2>
  ${owner||evaluator?'<div class="filters noprint"><button class="btn ghost" onclick="print()">พิมพ์</button></div>':''}
  <div class="tw"><table><tr><th>วันที่</th><th>หลักสูตร / เรื่อง</th><th>หน่วยงานผู้จัด</th><th>สถานที่</th><th>ชม.</th></tr>
- ${v.map(i=>`<tr${i.imgs&&i.imgs.length?' class="hasimg"':''}><td>${thDate(i.date)}</td><td>${esc(i.title)}${owner?` <button class="btn ghost sm noprint" onclick="editItem(${i.id})">แก้ไข</button>`:''}${fileLinks(i)}</td><td>${esc(i.org)}</td><td>${esc(i.place||i.ptype)}</td><td>${i.hours||'-'}</td></tr>${imgRow(i,5,'ภาพการอบรม')}`).join('')||'<tr><td colspan="5">ยังไม่มีรายการ</td></tr>'}
+ ${v.map(i=>`<tr${i.imgs&&i.imgs.length?' class="hasimg"':''}><td>${thRange(i)}</td><td>${esc(i.title)}${owner?` <button class="btn ghost sm noprint" onclick="editItem(${i.id})">แก้ไข</button>`:''}${fileLinks(i)}</td><td>${esc(i.org)}</td><td>${esc(i.place||i.ptype)}</td><td>${i.hours||'-'}</td></tr>${imgRow(i,5,'ภาพการอบรม')}`).join('')||'<tr><td colspan="5">ยังไม่มีรายการ</td></tr>'}
  <tr><th colspan="4" style="text-align:right">รวม ${v.length} รายการ</th><th>${hrs}</th></tr></table></div>`};
 
 P.meet=()=>{let v=visible().filter(i=>i.type==='ประชุม');const all=v;
@@ -417,14 +418,14 @@ P.meet=()=>{let v=visible().filter(i=>i.type==='ประชุม');const all=v
  <select id="mg" onchange="render()"><option value="">ทุกกลุ่มบริหาร</option>${opts(GROUPS,F.mg)}</select>
  ${owner||evaluator?'<button class="btn ghost" onclick="print()">พิมพ์</button>':''}</div>
  <div class="tw"><table><tr><th>วันที่</th><th>เรื่องประชุม</th><th>กลุ่มบริหาร</th><th>หน่วยงานผู้จัด</th><th>สถานที่</th></tr>
- ${v.map(i=>`<tr${i.imgs&&i.imgs.length?' class="hasimg"':''}><td>${thDate(i.date)}</td><td>${esc(i.title)}${owner?` <button class="btn ghost sm noprint" onclick="editItem(${i.id})">แก้ไข</button>`:''}${fileLinks(i)}${clip(linkify(i.detail),i.detail,'meta')}</td><td>${esc(i.group)}</td><td>${esc(i.org)}</td><td>${esc(i.place||i.ptype)}</td></tr>${imgRow(i,5,'ภาพประกอบการประชุม')}`).join('')||'<tr><td colspan="5">ยังไม่มีรายการ</td></tr>'}
+ ${v.map(i=>`<tr${i.imgs&&i.imgs.length?' class="hasimg"':''}><td>${thRange(i)}</td><td>${esc(i.title)}${owner?` <button class="btn ghost sm noprint" onclick="editItem(${i.id})">แก้ไข</button>`:''}${fileLinks(i)}${clip(linkify(i.detail),i.detail,'meta')}</td><td>${esc(i.group)}</td><td>${esc(i.org)}</td><td>${esc(i.place||i.ptype)}</td></tr>${imgRow(i,5,'ภาพประกอบการประชุม')}`).join('')||'<tr><td colspan="5">ยังไม่มีรายการ</td></tr>'}
  <tr><th colspan="5" style="text-align:right">รวม ${v.length} ครั้ง</th></tr></table></div>`};
 
 P.award=()=>{let v=visible().filter(i=>i.type==='รางวัล'||i.type==='เกียรติบัตร');const all=v;
  if(F.ay)v=v.filter(i=>String(acYear(i.date))===F.ay);
  return `<h2>รางวัลและเกียรติบัตร</h2>
  <div class="grid">${v.map(i=>`<div class="award"><div class="pic">${i.imgs[0]?`<img src="${i.imgs[0]}" onclick="zoom(this.src)" alt="">${i.imgs.length>1?`<span class="cnt" onclick="zoom('${i.imgs[0]}')">📷 ${i.imgs.length} รูป</span>`:''}`:'🏅'}</div>
- <div class="b"><div class="t" style="font-weight:700">${esc(i.title)}</div><div class="meta">${thDate(i.date)} · ${esc(i.org)}</div>
+ <div class="b"><div class="t" style="font-weight:700">${esc(i.title)}</div><div class="meta">${thRange(i)} · ${esc(i.org)}</div>
  ${owner?`<button class="btn ghost sm" onclick="editItem(${i.id})">แก้ไข</button>`:''}</div></div>`).join('')||'ยังไม่มีรายการ'}</div>`};
 
 /* ---------- ข่าว ---------- */
@@ -435,7 +436,7 @@ function newsSlider(){const n=newsList().slice(0,10);
  if(!n.length)return owner?`<div class="card noprint">📰 ยังไม่มีข่าว · กด <b>+ เพิ่มผลงาน</b> แล้วเลือกประเภท <b>ข่าว</b> แนบรูป ข่าวจะขึ้นเป็นสไลด์ตรงนี้</div>`:'';
  return `<section class="slider noprint" id="slider" onmouseenter="slPause(1)" onmouseleave="slPause(0)">
  ${n.map((i,k)=>`<article class="sl${k?'':' on'}">${i.imgs[0]?`<img src="${i.imgs[0]}" alt="" onclick="zoom(this.src)">`:'<div class="sl-ph">📰</div>'}
-  <div class="sl-cap"><span class="pill">📰 ข่าว · ${thDate(i.date)}</span><h3>${esc(i.title)}</h3>${noUrl(i.detail)?`<p>${esc(noUrl(i.detail).slice(0,150))}</p>`:''}
+  <div class="sl-cap"><span class="pill">📰 ข่าว · ${thRange(i)}</span><h3>${esc(i.title)}</h3>${noUrl(i.detail)?`<p>${esc(noUrl(i.detail).slice(0,150))}</p>`:''}
   <button class="btn sm" onclick="go('news')">ดูข่าวทั้งหมด</button> ${urlOf(i.detail)?`<a class="btn sm ghost" href="${esc(urlOf(i.detail))}" target="_blank" rel="noopener">อ่านข่าวต้นฉบับ ↗</a>`:''}</div></article>`).join('')}
  ${n.length>1?`<button class="sl-nav sl-prev" onclick="slGo(slI-1)" aria-label="ก่อนหน้า">‹</button><button class="sl-nav sl-next" onclick="slGo(slI+1)" aria-label="ถัดไป">›</button>
  <div class="sl-dots">${n.map((_,k)=>`<i class="${k?'':'on'}" onclick="slGo(${k})"></i>`).join('')}</div><div class="sl-bar"></div>`:''}</section>`}
@@ -449,7 +450,7 @@ function slStart(){slI=0;slHold=false;const el=document.getElementById('slider')
  el.addEventListener('pointerdown',e=>{x0=e.clientX});el.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)slGo(slI+(e.clientX<x0?1:-1));x0=null});slArm()}
 P.news=()=>{const v=newsList();   // ข่าวแสดงทุกปีเสมอ
  return `<h2>ข่าวและภาพกิจกรรม</h2>${owner?'<div class="meta noprint" style="margin-bottom:10px">เพิ่มข่าว: กด + เพิ่มผลงาน → ประเภท "ข่าว" · ใส่ลิงก์ข่าวต้นฉบับในช่องรายละเอียดได้</div>':''}
- ${v.map(i=>`<div class="card"><div class="meta">📰 ${thDate(i.date)}${i.org?' · '+esc(i.org):''}</div><div class="t" style="font-weight:600;font-size:18px">${esc(i.title)}</div>
+ ${v.map(i=>`<div class="card"><div class="meta">📰 ${thRange(i)}${i.org?' · '+esc(i.org):''}</div><div class="t" style="font-weight:600;font-size:18px">${esc(i.title)}</div>
  ${clip(esc(noUrl(i.detail)),noUrl(i.detail),'')}${urlOf(i.detail)?`<a class="btn sm" href="${esc(urlOf(i.detail))}" target="_blank" rel="noopener">อ่านข่าวต้นฉบับ ↗</a>`:''}
  ${i.imgs.length?`<div class="gal">${i.imgs.map(s=>`<img src="${s}" alt="" onclick="zoom(this.src)">`).join('')}</div>`:''}
  ${owner?`<div class="noprint" style="margin-top:8px"><button class="btn ghost sm" onclick="editItem(${i.id})">แก้ไข</button> <button class="btn ghost sm" onclick="delItem(${i.id})">ลบ</button></div>`:''}</div>`).join('')||'<div class="meta">ยังไม่มีข่าว</div>'}`};
@@ -523,7 +524,7 @@ P.eval=()=>{const rs=uniq(items.filter(i=>i.date).map(i=>round(i.date))).sort().
  const v=items.filter(i=>round(i.date)===cur).sort((a,b)=>a.date.localeCompare(b.date));
  let n=0,miss=0;
  const body=IND.map((g,gi)=>`<h3 id="side${gi}" class="sidehead">${g.g}</h3><div class="tw"><table>${g.items.map(([k,name])=>{const l=v.filter(i=>i.ind.includes(k));if(!l.length)miss++;
-  return `<tr><th style="width:38%">${k} ${name}</th><td>${l.length?l.map(i=>`<div class="ok">✓ ${esc(i.title)} <span class="meta">(${thDate(i.date)})</span> ${fileLinks(i)}${i.imgs&&i.imgs.length?` <a class="tag" href="#" onclick="zoom('${i.imgs[0]}');return false">🖼️ ${i.imgs.length} รูป</a>`:''}</div>`).join(''):'<span class="miss">⚠ ยังไม่มีหลักฐาน</span>'}</td></tr>`}).join('')}</table></div>`).join('');
+  return `<tr><th style="width:38%">${k} ${name}</th><td>${l.length?l.map(i=>`<div class="ok">✓ ${esc(i.title)} <span class="meta">(${thRange(i)})</span> ${fileLinks(i)}${i.imgs&&i.imgs.length?` <a class="tag" href="#" onclick="zoom('${i.imgs[0]}');return false">🖼️ ${i.imgs.length} รูป</a>`:''}</div>`).join(''):'<span class="miss">⚠ ยังไม่มีหลักฐาน</span>'}</td></tr>`}).join('')}</table></div>`).join('');
  const pics=v.flatMap(i=>i.imgs.map(s=>({s,t:i.title})));
  return `<h2>สรุปหลักฐานตามรอบประเมิน</h2>
  <div class="sidejump noprint">${IND.map((g,gi)=>`<button class="btn ghost sm" onclick="document.getElementById('side${gi}').scrollIntoView({behavior:'smooth',block:'start'})">${['ด้านที่ 1 การจัดการเรียนรู้','ด้านที่ 2 ส่งเสริมและสนับสนุน','ด้านที่ 3 พัฒนาตนเอง','อื่น ๆ (ท้าทาย · อ2 · อ3)'][gi]||g.g}</button>`).join('')}</div>
@@ -539,7 +540,8 @@ P.add=()=>{const e=editing||{title:'',type:'อบรม',date:new Date().toISOS
  return `<h2>${editing?'แก้ไขผลงาน':'เพิ่มผลงาน'}</h2><div class="card"><form class="add" onsubmit="saveItem(event);return false">
  <label class="full">ชื่อผลงาน *<input name="title" required value="${esc(e.title)}"></label>
  <label>ประเภท<select name="type" onchange="hoursShow(this.value)">${opts(TYPES,e.type)}</select></label>
- <label>วันที่ (เว้นว่างได้ถ้ายังหาไม่เจอ)<input type="date" name="date" value="${e.date||''}"></label>
+ <label>วันที่เริ่ม (เว้นว่างได้ถ้ายังหาไม่เจอ)<input type="date" name="date" value="${e.date||''}" onchange="this.form.date2.min=this.value"></label>
+ <label>ถึงวันที่ (ถ้าจัดหลายวัน · วันเดียวเว้นว่าง)<input type="date" name="date2" value="${e.date2||''}" min="${e.date||''}"></label>
  <label id="hbox">ชั่วโมง (เฉพาะอบรม/สัมมนา)<input type="number" name="hours" min="0" step="0.5" value="${e.hours||''}"></label>
  <label>กลุ่มบริหาร<select name="group">${opts(GROUPS,e.group)}</select></label>
  <label>ประเภทสถานที่<select name="ptype">${opts(PLACETYPES,e.ptype)}</select></label>
@@ -569,7 +571,7 @@ function addPics(inp){[...inp.files].forEach(f=>{const r=new FileReader();
   const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);pending.push(c.toDataURL('image/jpeg',.7));drawThumbs()};im.src=r.result};r.readAsDataURL(f)});inp.value=''}
 async function saveItem(ev){ev.preventDefault();const fd=new FormData(ev.target),btn=ev.target.querySelector('button.btn');
- const o={id:editing?editing.id:Date.now(),title:fd.get('title').trim(),type:fd.get('type'),date:fd.get('date'),ind:fd.getAll('ind'),
+ const o={id:editing?editing.id:Date.now(),title:fd.get('title').trim(),type:fd.get('type'),date:fd.get('date'),date2:(fd.get('date')&&fd.get('date2')>fd.get('date'))?fd.get('date2'):'',ind:fd.getAll('ind'),
   hours:fd.get('type')==='อบรม'?(+fd.get('hours')||0):0,detail:fd.get('detail').trim(),group:fd.get('group'),ptype:fd.get('ptype'),
   place:fd.get('place').trim(),org:fd.get('org').trim(),imgs:pending,pub:!!fd.get('pub'),pubImgs:!!fd.get('pubImgs'),pubDocs:!!fd.get('pubDocs'),orderUrl:(fd.get('orderUrl')||'').trim()};
  try{
